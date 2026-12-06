@@ -6,6 +6,14 @@ let scriptPromise = null;
 /** Read at call time (not import time) so tests can switch it on. Set REACT_APP_GOOGLE_CLIENT_ID on Vercel. */
 export const googleClientId = () => process.env.REACT_APP_GOOGLE_CLIENT_ID || '';
 
+/**
+ * Google refuses sign-in inside apps' built-in browsers (Instagram, Facebook, LinkedIn, Snapchat,
+ * Android WebViews...), with an "Access blocked / disallowed_useragent" page. Friends often open shared
+ * links there, so we explain instead of showing a button that can't work.
+ */
+export const isInAppBrowser = (ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') =>
+    /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Snapchat|Line\/|MicroMessenger|; wv\)/i.test(ua || '');
+
 const loadScript = () => {
     if (window.google?.accounts?.id) return Promise.resolve();
     if (!scriptPromise) {
@@ -34,10 +42,12 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
     const callback = useRef(onCredential);
     callback.current = onCredential;
     const [failed, setFailed] = useState(false);
+    const [copied, setCopied] = useState(false);
     const clientId = googleClientId();
+    const inApp = isInAppBrowser();
 
     useEffect(() => {
-        if (!clientId) return undefined;
+        if (!clientId || inApp) return undefined;
         let active = true;
         loadScript()
             .then(() => {
@@ -57,9 +67,33 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
             })
             .catch(() => { if (active) setFailed(true); });
         return () => { active = false; };
-    }, [clientId, text]);
+    }, [clientId, text, inApp]);
 
     if (!clientId) return null;
+
+    if (inApp) {
+        const copyLink = async () => {
+            try {
+                await navigator.clipboard.writeText(window.location.origin);
+                setCopied(true);
+            } catch {
+                setCopied(false);
+            }
+        };
+        return (
+            <div className="google-signin">
+                <div className="divider"><span>or</span></div>
+                <p className="field-hint google-inapp" role="note">
+                    Google sign-in doesn't work inside this app's built-in browser. Open FreakCode in Chrome or
+                    Safari to use it (menu ⋮ or ··· → Open in browser), or use your email and password above.
+                </p>
+                <button type="button" className="link-button google-inapp-copy" onClick={copyLink}>
+                    {copied ? 'Link copied' : 'Copy link to open in your browser'}
+                </button>
+            </div>
+        );
+    }
+
     return (
         <div className="google-signin">
             <div className="divider"><span>or</span></div>

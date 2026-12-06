@@ -50,7 +50,7 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/verify-email",
                         "/api/auth/resend-verification", "/api/auth/login", "/api/auth/logout",
                         "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/google").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/users/username-available").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/users/username-available", "/api/ping").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/questions").hasRole("EDITOR")
                 .requestMatchers(HttpMethod.PUT, "/api/questions/**").hasRole("EDITOR")

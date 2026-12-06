@@ -603,6 +603,14 @@ class ApiIntegrationTests {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }
 
+    /** Render's health check and the keep-awake ping use this: public, and no database needed. */
+    @Test
+    void pingIsPublicAndUp() throws Exception {
+        mvc.perform(get("/api/ping"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+    }
+
     // ---------- v3: roles + admin panel ----------
 
     @Test

@@ -437,3 +437,10 @@ button, input, select { font: inherit; }
 .google-button, .google-button iframe { color-scheme: light; }
 .auth-legal { margin: 18px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
 .auth-legal a { color: var(--muted); }
+
+/* ===== v3.2 safety nets ===== */
+.crash-card { text-align: center; }
+.crash-actions { display: flex; justify-content: center; gap: 10px; margin: 18px 0 8px; flex-wrap: wrap; }
+.crash-detail { margin: 14px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.google-inapp { text-align: center; margin: 0; }
+.google-inapp-copy { display: block; margin: 8px auto 0; }

@@ -500,3 +500,11 @@ test('admins can remove unverified accounts and delete a user', async () => {
     expect(api.delete).toHaveBeenCalledWith('/api/admin/users/3');
     await waitFor(() => expect(screen.queryByText('@real')).not.toBeInTheDocument());
 });
+
+test('Google sign-in is replaced by a note inside in-app browsers like Instagram', () => {
+    const { isInAppBrowser } = require('./components/GoogleButton');
+    expect(isInAppBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Instagram 350.0')).toBe(true);
+    expect(isInAppBrowser('Mozilla/5.0 (Linux; Android 14; Pixel 7; wv) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36')).toBe(true);
+    expect(isInAppBrowser('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36')).toBe(false);
+    expect(isInAppBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1')).toBe(false);
+});
